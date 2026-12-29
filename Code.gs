@@ -17,8 +17,8 @@
  * columns: ID | Date | Type | Description | Amount
  ************************************************************/
 
-// 👇 Your spreadsheet/file ID (from the URL between /d/ and /edit)
-const SPREADSHEET_ID = "1k27avpGQMhQQt-FiSdlIyXXSTC4q0F2D";
+// 👇 Your spreadsheet ID (from the URL between /d/ and /edit)
+const SPREADSHEET_ID = "1UZ_oBDwVK6erDnXjryQkG0XTaEHYcYAj9zeMOQHRxWk";
 
 const SHEET_NAME = "Transactions";
 const HEADERS = ["ID", "Date", "Type", "Description", "Amount"];
