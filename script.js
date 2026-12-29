@@ -113,13 +113,15 @@ function addEntry(e) {
   e.preventDefault();
   const form = e.target;
   const type = form.dataset.type;
+  const year = form.querySelector(".entry-year").value;
+  const month = form.querySelector(".entry-month").value;
   const amount = parseFloat(form.querySelector(".entry-amount").value);
 
   if (!amount || amount <= 0) return;
 
   const tx = {
     id: Date.now() + "-" + Math.floor(Math.random() * 1e6),
-    date: new Date().toISOString().slice(0, 10),
+    date: year + "-" + month,
     type,
     description: "",
     amount,
@@ -136,7 +138,31 @@ function addEntry(e) {
 
 // ---- Init ----
 
+function populateSelectors() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+
+  const years = [];
+  for (let y = currentYear - 5; y <= currentYear + 5; y++) years.push(y);
+
+  document.querySelectorAll(".entry-year").forEach((sel) => {
+    years.forEach((y) => {
+      const opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = String(y);
+      if (y === currentYear) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  });
+
+  document.querySelectorAll(".entry-month").forEach((sel) => {
+    sel.value = currentMonth;
+  });
+}
+
 function init() {
+  populateSelectors();
   if (sheetEnabled()) {
     loadFromSheet((data) => {
       if (data && Array.isArray(data.transactions)) {
