@@ -104,7 +104,7 @@ function loadFromSheet(cb) {
 function postToSheet(payload) {
   fetch(APPS_SCRIPT_URL, {
     method: "POST",
-    mode: "no-cors",
+    credentials: "include",
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify(payload),
   }).catch(() => {});
