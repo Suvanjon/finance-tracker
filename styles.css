@@ -142,6 +142,56 @@ body {
   gap: 20px;
 }
 
+.entry-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.entry-cards[hidden] {
+  display: none;
+}
+
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.entry-form input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.entry-form input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+.entry-form button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.card-earning .entry-form button { background: var(--earning); }
+.card-expense .entry-form button { background: var(--expense); }
+
+.entry-form button:hover {
+  opacity: 0.9;
+}
+
 .card {
   position: relative;
   background: var(--surface);
@@ -164,16 +214,10 @@ body {
 .card-earning { border-top: 4px solid var(--earning); }
 .card-expense { border-top: 4px solid var(--expense); }
 .card-saving  { border-top: 4px solid var(--saving); }
-.card-data    { border-top: 4px solid #a855f7; grid-column: 1 / -1; cursor: default; align-items: center; }
-
-.card-data:hover {
-  transform: none;
-  box-shadow: none;
-}
+.card-data    { border-top: 4px solid #a855f7; grid-column: 1 / -1; cursor: pointer; align-items: center; }
 
 .card-data .card-icon { color: #a855f7; }
 .card-data .card-body { flex: 1; gap: 10px; }
-.card-data .tx-form { width: 100%; }
 
 .card-icon {
   flex-shrink: 0;

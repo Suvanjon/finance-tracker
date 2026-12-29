@@ -109,11 +109,11 @@ function postToSheet(payload) {
 
 // ---- Actions ----
 
-function addTransaction(e) {
+function addEntry(e) {
   e.preventDefault();
-  const amount = parseFloat($("tx-amount").value);
-  const type = $("tx-type").value;
-  const description = $("tx-desc").value.trim();
+  const form = e.target;
+  const type = form.dataset.type;
+  const amount = parseFloat(form.querySelector(".entry-amount").value);
 
   if (!amount || amount <= 0) return;
 
@@ -121,7 +121,7 @@ function addTransaction(e) {
     id: Date.now() + "-" + Math.floor(Math.random() * 1e6),
     date: new Date().toISOString().slice(0, 10),
     type,
-    description,
+    description: "",
     amount,
   };
 
@@ -131,8 +131,7 @@ function addTransaction(e) {
 
   if (sheetEnabled()) postToSheet({ action: "add", ...tx });
 
-  $("tx-form").reset();
-  $("tx-amount").focus();
+  form.reset();
 }
 
 // ---- Init ----
@@ -157,6 +156,13 @@ function init() {
   }
 }
 
-$("tx-form").addEventListener("submit", addTransaction);
+document.querySelectorAll(".entry-form").forEach((form) => {
+  form.addEventListener("submit", addEntry);
+});
+
+$("card-data").addEventListener("click", () => {
+  const el = $("entry-cards");
+  el.hidden = !el.hidden;
+});
 
 init();

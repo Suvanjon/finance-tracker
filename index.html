@@ -51,18 +51,35 @@
         <div class="card-bar"><span class="bar-fill" id="saving-bar"></span></div>
       </article>
 
-      <!-- Data Entry -->
-      <article class="card card-data">
+      <!-- Data Entry (button) -->
+      <article class="card card-data" id="card-data">
         <div class="card-icon">✎</div>
         <div class="card-body">
           <span class="card-label">Data Entry</span>
-          <form id="tx-form" class="tx-form">
-            <input type="number" id="tx-amount" placeholder="Amount" min="0.01" step="0.01" required />
-            <select id="tx-type" required>
-              <option value="earning">Earning</option>
-              <option value="expense">Expense</option>
-            </select>
-            <input type="text" id="tx-desc" placeholder="Description (optional)" />
+          <span class="card-note">Tap to add an entry</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Entry cards (revealed after pressing Data Entry) -->
+    <div class="entry-cards" id="entry-cards" hidden>
+      <article class="card card-earning entry-card">
+        <div class="card-icon">▲</div>
+        <div class="card-body">
+          <span class="card-label">Earning</span>
+          <form class="entry-form" data-type="earning">
+            <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
+            <button type="submit">Add</button>
+          </form>
+        </div>
+      </article>
+
+      <article class="card card-expense entry-card">
+        <div class="card-icon">▼</div>
+        <div class="card-body">
+          <span class="card-label">Expense</span>
+          <form class="entry-form" data-type="expense">
+            <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
             <button type="submit">Add</button>
           </form>
         </div>
