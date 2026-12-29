@@ -19,10 +19,13 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 function formatMoney(n) {
-  return (Number(n) || 0).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  return (
+    "৳" +
+    (Number(n) || 0).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
 }
 
 function saveLocal() {
