@@ -164,6 +164,16 @@ body {
 .card-earning { border-top: 4px solid var(--earning); }
 .card-expense { border-top: 4px solid var(--expense); }
 .card-saving  { border-top: 4px solid var(--saving); }
+.card-data    { border-top: 4px solid #a855f7; grid-column: 1 / -1; cursor: default; align-items: center; }
+
+.card-data:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.card-data .card-icon { color: #a855f7; }
+.card-data .card-body { flex: 1; gap: 10px; }
+.card-data .tx-form { width: 100%; }
 
 .card-icon {
   flex-shrink: 0;
