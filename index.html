@@ -17,119 +17,131 @@
   </header>
 
   <main class="container">
-    <div class="cards">
-      <!-- Earning -->
-      <article class="card card-earning">
-        <div class="card-icon">▲</div>
-        <div class="card-body">
-          <span class="card-label">Earning</span>
-          <span class="card-amount" id="earning-amount">$0.00</span>
-          <span class="card-note">Total income</span>
-        </div>
-        <div class="card-bar"><span class="bar-fill" id="earning-bar"></span></div>
-      </article>
+    <!-- Main view -->
+    <div id="main-view">
+      <div class="cards">
+        <!-- Earning -->
+        <article class="card card-earning">
+          <div class="card-icon">▲</div>
+          <div class="card-body">
+            <span class="card-label">Earning</span>
+            <span class="card-amount" id="earning-amount">$0.00</span>
+            <span class="card-note">Total income</span>
+          </div>
+          <div class="card-bar"><span class="bar-fill" id="earning-bar"></span></div>
+        </article>
 
-      <!-- Expense -->
-      <article class="card card-expense">
-        <div class="card-icon">▼</div>
-        <div class="card-body">
-          <span class="card-label">Expense</span>
-          <span class="card-amount" id="expense-amount">$0.00</span>
-          <span class="card-note">Total spent</span>
-        </div>
-        <div class="card-bar"><span class="bar-fill" id="expense-bar"></span></div>
-      </article>
+        <!-- Expense -->
+        <article class="card card-expense">
+          <div class="card-icon">▼</div>
+          <div class="card-body">
+            <span class="card-label">Expense</span>
+            <span class="card-amount" id="expense-amount">$0.00</span>
+            <span class="card-note">Total spent</span>
+          </div>
+          <div class="card-bar"><span class="bar-fill" id="expense-bar"></span></div>
+        </article>
 
-      <!-- Saving -->
-      <article class="card card-saving">
-        <div class="card-icon">◆</div>
-        <div class="card-body">
-          <span class="card-label">Saving</span>
-          <span class="card-amount" id="saving-amount">$0.00</span>
-          <span class="card-note">Money left over</span>
-        </div>
-        <div class="card-bar"><span class="bar-fill" id="saving-bar"></span></div>
-      </article>
+        <!-- Saving -->
+        <article class="card card-saving">
+          <div class="card-icon">◆</div>
+          <div class="card-body">
+            <span class="card-label">Saving</span>
+            <span class="card-amount" id="saving-amount">$0.00</span>
+            <span class="card-note">Money left over</span>
+          </div>
+          <div class="card-bar"><span class="bar-fill" id="saving-bar"></span></div>
+        </article>
 
-      <!-- Data Entry (button) -->
-      <article class="card card-data" id="card-data">
-        <div class="card-icon">✎</div>
-        <div class="card-body">
-          <span class="card-label">Data Entry</span>
-          <span class="card-note">Tap to add an entry</span>
-        </div>
-      </article>
+        <!-- Data Entry (button) -->
+        <article class="card card-data" id="card-data">
+          <div class="card-icon">✎</div>
+          <div class="card-body">
+            <span class="card-label">Data Entry</span>
+            <span class="card-note">Tap to add an entry</span>
+          </div>
+        </article>
+      </div>
     </div>
 
-    <!-- Entry cards (revealed after pressing Data Entry) -->
-    <div class="entry-cards" id="entry-cards" hidden>
-      <article class="card card-earning entry-card">
-        <div class="card-icon">▲</div>
-        <div class="card-body">
-          <span class="card-label">Earning</span>
-          <form class="entry-form" data-type="earning">
-            <div class="entry-row">
-              <label class="entry-field">
-                <span>Year</span>
-                <select class="entry-year" required></select>
-              </label>
-              <label class="entry-field">
-                <span>Month</span>
-                <select class="entry-month" required>
-                  <option value="01">January</option>
-                  <option value="02">February</option>
-                  <option value="03">March</option>
-                  <option value="04">April</option>
-                  <option value="05">May</option>
-                  <option value="06">June</option>
-                  <option value="07">July</option>
-                  <option value="08">August</option>
-                  <option value="09">September</option>
-                  <option value="10">October</option>
-                  <option value="11">November</option>
-                  <option value="12">December</option>
-                </select>
-              </label>
-            </div>
-            <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
-            <button type="submit">Add</button>
-          </form>
-        </div>
-      </article>
+    <!-- Entry view (shown after pressing Data Entry) -->
+    <div id="entry-view" hidden>
+      <div class="entry-view-head">
+        <button class="back-btn" id="back-btn" aria-label="Back">
+          <span class="back-arrow">←</span> Back
+        </button>
+        <h2>Data Entry</h2>
+      </div>
 
-      <article class="card card-expense entry-card">
-        <div class="card-icon">▼</div>
-        <div class="card-body">
-          <span class="card-label">Expense</span>
-          <form class="entry-form" data-type="expense">
-            <div class="entry-row">
-              <label class="entry-field">
-                <span>Year</span>
-                <select class="entry-year" required></select>
-              </label>
-              <label class="entry-field">
-                <span>Month</span>
-                <select class="entry-month" required>
-                  <option value="01">January</option>
-                  <option value="02">February</option>
-                  <option value="03">March</option>
-                  <option value="04">April</option>
-                  <option value="05">May</option>
-                  <option value="06">June</option>
-                  <option value="07">July</option>
-                  <option value="08">August</option>
-                  <option value="09">September</option>
-                  <option value="10">October</option>
-                  <option value="11">November</option>
-                  <option value="12">December</option>
-                </select>
-              </label>
-            </div>
-            <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
-            <button type="submit">Add</button>
-          </form>
-        </div>
-      </article>
+      <div class="entry-cards">
+        <article class="card card-earning entry-card">
+          <div class="card-icon">▲</div>
+          <div class="card-body">
+            <span class="card-label">Earning</span>
+            <form class="entry-form" data-type="earning">
+              <div class="entry-row">
+                <label class="entry-field">
+                  <span>Year</span>
+                  <select class="entry-year" required></select>
+                </label>
+                <label class="entry-field">
+                  <span>Month</span>
+                  <select class="entry-month" required>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </label>
+              </div>
+              <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
+              <button type="submit">Add</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="card card-expense entry-card">
+          <div class="card-icon">▼</div>
+          <div class="card-body">
+            <span class="card-label">Expense</span>
+            <form class="entry-form" data-type="expense">
+              <div class="entry-row">
+                <label class="entry-field">
+                  <span>Year</span>
+                  <select class="entry-year" required></select>
+                </label>
+                <label class="entry-field">
+                  <span>Month</span>
+                  <select class="entry-month" required>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </label>
+              </div>
+              <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
+              <button type="submit">Add</button>
+            </form>
+          </div>
+        </article>
+      </div>
     </div>
   </main>
 

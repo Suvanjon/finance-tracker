@@ -187,8 +187,13 @@ document.querySelectorAll(".entry-form").forEach((form) => {
 });
 
 $("card-data").addEventListener("click", () => {
-  const el = $("entry-cards");
-  el.hidden = !el.hidden;
+  $("main-view").hidden = true;
+  $("entry-view").hidden = false;
+});
+
+$("back-btn").addEventListener("click", () => {
+  $("entry-view").hidden = true;
+  $("main-view").hidden = false;
 });
 
 init();
