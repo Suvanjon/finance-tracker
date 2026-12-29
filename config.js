@@ -1,6 +1,5 @@
 // ============================================================
-//  CONFIG — paste your deployed Apps Script Web App URL below.
-//  See README.md for the 2-minute setup (and the Code.gs file).
-//  Leave empty ("") to run in local-only mode (no sheet sync).
+//  CONFIG — deployed Google Apps Script Web App URL.
+//  Reads/writes the "Transactions" tab in the Income Statement sheet.
 // ============================================================
-const APPS_SCRIPT_URL = "";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkm3gJJpXP-NmVpdyzH7us-1lgU1zyTTubCu95lygOGQV8SGSMa8ygMFzNRHy9C48G/exec";
