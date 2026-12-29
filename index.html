@@ -13,53 +13,44 @@
         <span class="logo-mark">$</span>
         <h1>Finance<span>Tracker</span></h1>
       </div>
-      <div class="header-right">
-        <span class="sync-status" id="sync-status"><span class="dot"></span>Connecting…</span>
-        <p class="date" id="date"></p>
-      </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="summary">
-      <h2>Overview</h2>
-      <p class="subtitle">Track your money at a glance</p>
+    <div class="cards">
+      <!-- Earning -->
+      <article class="card card-earning">
+        <div class="card-icon">▲</div>
+        <div class="card-body">
+          <span class="card-label">Earning</span>
+          <span class="card-amount" id="earning-amount">$0.00</span>
+          <span class="card-note">Total income</span>
+        </div>
+        <div class="card-bar"><span class="bar-fill" id="earning-bar"></span></div>
+      </article>
 
-      <div class="cards">
-        <!-- Earning -->
-        <article class="card card-earning" id="card-earning">
-          <div class="card-icon">▲</div>
-          <div class="card-body">
-            <span class="card-label">Earning</span>
-            <span class="card-amount" id="earning-amount">$0.00</span>
-            <span class="card-note">Total income this month</span>
-          </div>
-          <div class="card-bar"><span class="bar-fill" id="earning-bar"></span></div>
-        </article>
+      <!-- Expense -->
+      <article class="card card-expense">
+        <div class="card-icon">▼</div>
+        <div class="card-body">
+          <span class="card-label">Expense</span>
+          <span class="card-amount" id="expense-amount">$0.00</span>
+          <span class="card-note">Total spent</span>
+        </div>
+        <div class="card-bar"><span class="bar-fill" id="expense-bar"></span></div>
+      </article>
 
-        <!-- Expense -->
-        <article class="card card-expense" id="card-expense">
-          <div class="card-icon">▼</div>
-          <div class="card-body">
-            <span class="card-label">Expense</span>
-            <span class="card-amount" id="expense-amount">$0.00</span>
-            <span class="card-note">Total spent this month</span>
-          </div>
-          <div class="card-bar"><span class="bar-fill" id="expense-bar"></span></div>
-        </article>
-
-        <!-- Saving -->
-        <article class="card card-saving" id="card-saving">
-          <div class="card-icon">◆</div>
-          <div class="card-body">
-            <span class="card-label">Saving</span>
-            <span class="card-amount" id="saving-amount">$0.00</span>
-            <span class="card-note">Money left over this month</span>
-          </div>
-          <div class="card-bar"><span class="bar-fill" id="saving-bar"></span></div>
-        </article>
-      </div>
-    </section>
+      <!-- Saving -->
+      <article class="card card-saving">
+        <div class="card-icon">◆</div>
+        <div class="card-body">
+          <span class="card-label">Saving</span>
+          <span class="card-amount" id="saving-amount">$0.00</span>
+          <span class="card-note">Money left over</span>
+        </div>
+        <div class="card-bar"><span class="bar-fill" id="saving-bar"></span></div>
+      </article>
+    </div>
 
     <section class="controls">
       <h3>Add a transaction</h3>
@@ -72,13 +63,6 @@
         <input type="text" id="tx-desc" placeholder="Description (optional)" />
         <button type="submit">Add</button>
       </form>
-    </section>
-
-    <section class="history">
-      <h3>History</h3>
-      <ul id="history-list" class="history-list">
-        <li class="empty">No transactions yet.</li>
-      </ul>
     </section>
   </main>
 
