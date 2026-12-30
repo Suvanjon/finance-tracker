@@ -3,10 +3,11 @@
 // ============================================================
 //
 //  Flow:
-//    1. You enter data on this website.
-//    2. It is saved into your Google Form (which auto-saves it
-//       into your Google Sheet, on the "Form Responses" tab).
-//    3. This website reads that Google Sheet and shows the totals.
+//    1. You enter a month's Earning + Expense on this website.
+//    2. It is saved into your Google Form, which saves it to the sheet.
+//    3. An Apps Script (Code.gs) builds a "Summary" tab:
+//         Year | Month | Earning | Expense | Saving   (+ Total row)
+//    4. This website reads that "Summary" tab and shows the totals.
 //
 //  See README.md for full setup steps.
 
@@ -20,10 +21,10 @@ const CONFIG = {
 
   // Entry IDs of each question in the form (auto-detected).
   ENTRY: {
-    type:   "entry.1696070506", // Type  (Earning / Expense)
-    year:   "entry.70092108",   // Year
-    month:  "entry.1475065607", // Month
-    amount: "entry.1150615223", // Amount
+    year:    "entry.70092108",   // Year
+    month:   "entry.1475065607", // Month
+    earning: "entry.1150615223", // Earning
+    expense: "entry.505005687",  // Expense
   },
 
   // ----------------------------------------------------------
@@ -40,14 +41,13 @@ const CONFIG = {
   // ----------------------------------------------------------
   // Must be "Published to the web" (File → Share → Publish to web).
   SHEET_ID: "1_dCNmcNd8HSzRdD31jdxEDBunISCw35cUaUXvpfG7UI",
-  SHEET_GID: "409415894", // the "Form Responses 1" tab
+  SHEET_NAME: "Summary", // the tidy monthly table tab
 
-  // Column headers (exact text of your form questions).
-  // The website uses these to find each value in the sheet.
+  // Column headers in the Summary tab (exact text).
   COLUMNS: {
-    type:   "Type",
-    year:   "Year",
-    month:  "Month",
-    amount: "Amount",
+    year:    "Year",
+    month:   "Month",
+    earning: "Earning",
+    expense: "Expense",
   },
 };

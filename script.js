@@ -1,10 +1,11 @@
 // Finance Tracker front-end.
-// Data entry is saved to a Google Form; totals are read from a Google Sheet.
+// Each entry is a month's Earning + Expense, saved via a Google Form.
+// Totals are read from the "Summary" tab of a Google Sheet.
 // All connection settings live in config.js (global `CONFIG`).
 
 // The Google Sheet is the single source of truth — no local cache.
 const state = {
-  transactions: [],
+  months: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -13,31 +14,34 @@ function formatMoney(n) {
   return (
     "৳" +
     (Number(n) || 0).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     })
   );
+}
+
+function parseMoney(v) {
+  const s = String(v == null ? "" : v).trim().replace(/,/g, "");
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
 }
 
 function isFormConfigured() {
   const e = CONFIG.ENTRY;
   return (
     e &&
-    e.type &&
     e.year &&
     e.month &&
-    e.amount &&
+    e.earning &&
+    e.expense &&
     !Object.values(e).some((v) => !v || v.includes("PUT_"))
   );
 }
 
 function totals() {
-  const earning = state.transactions
-    .filter((t) => t.type === "earning")
-    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const expense = state.transactions
-    .filter((t) => t.type === "expense")
-    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const earning = state.months.reduce((s, m) => s + (Number(m.earning) || 0), 0);
+  const expense = state.months.reduce((s, m) => s + (Number(m.expense) || 0), 0);
   return { earning, expense, saving: earning - expense };
 }
 
@@ -53,9 +57,9 @@ function render() {
   $("expense-bar").style.width = `${(expense / max) * 100}%`;
   $("saving-bar").style.width = `${(Math.abs(saving) / max) * 100}%`;
 
-  const count = state.transactions.length;
+  const count = state.months.length;
   $("overview-amount").textContent = String(count);
-  $("overview-bar").style.width = `${Math.min((count / 10) * 100, 100)}%`;
+  $("overview-bar").style.width = `${Math.min((count / 12) * 100, 100)}%`;
 }
 
 function setStatus(text, stateName) {
@@ -68,7 +72,7 @@ function setStatus(text, stateName) {
 // ---- Submit to Google Form ----
 // Google Forms cannot be read cross-origin, so we use a "no-cors" POST.
 // The response is opaque (we can't read it), but the entry IS saved.
-function submitToForm(tx) {
+function submitToForm(entry) {
   if (!isFormConfigured()) {
     console.warn("Google Form entry IDs not configured. Entry saved locally only.");
     setStatus("Form not set up", "err");
@@ -76,10 +80,10 @@ function submitToForm(tx) {
   }
 
   const body = new URLSearchParams();
-  body.set(CONFIG.ENTRY.type, tx.type === "earning" ? "Earning" : "Expense");
-  body.set(CONFIG.ENTRY.year, tx.year);
-  body.set(CONFIG.ENTRY.month, tx.month);
-  body.set(CONFIG.ENTRY.amount, String(tx.amount));
+  body.set(CONFIG.ENTRY.year, entry.year);
+  body.set(CONFIG.ENTRY.month, entry.month);
+  body.set(CONFIG.ENTRY.earning, String(entry.earning));
+  body.set(CONFIG.ENTRY.expense, String(entry.expense));
   body.set("submit", "Submit");
 
   fetch(CONFIG.FORM_RESPONSE_URL, {
@@ -131,18 +135,16 @@ function loadFromSheet(cb) {
     CONFIG.SHEET_ID +
     "/gviz/tq?tqx=responseHandler:" +
     cbName +
-    "&gid=" +
-    CONFIG.SHEET_GID;
+    "&sheet=" +
+    encodeURIComponent(CONFIG.SHEET_NAME);
   document.head.appendChild(script);
 }
 
-// Convert the Google sheet response into transactions.
+// Convert the Summary tab into month records (skips header + Total row).
 function parseSheetResponse(resp) {
   if (!resp || !resp.table) return [];
   const table = resp.table;
 
-  // Column headers. When the sheet has data, Google puts them in
-  // cols[].label; when the sheet is empty, the header is the first row.
   const colLabels = (table.cols || []).map((c) =>
     String((c && c.label) || "").trim()
   );
@@ -166,28 +168,29 @@ function parseSheetResponse(resp) {
     }
     return -1;
   };
-  const typeIdx = col([CONFIG.COLUMNS.type.toLowerCase()]);
   const yearIdx = col([CONFIG.COLUMNS.year.toLowerCase()]);
   const monthIdx = col([CONFIG.COLUMNS.month.toLowerCase()]);
-  const amountIdx = col([CONFIG.COLUMNS.amount.toLowerCase()]);
+  const earningIdx = col([CONFIG.COLUMNS.earning.toLowerCase()]);
+  const expenseIdx = col([CONFIG.COLUMNS.expense.toLowerCase()]);
 
-  const txs = [];
+  const months = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const amount = Number(amountIdx >= 0 ? r[amountIdx] : 0) || 0;
-    if (!amount) continue;
-    const typeRaw = String(typeIdx >= 0 ? r[typeIdx] : "").toLowerCase();
-    txs.push({
-      id: "sheet-" + i,
-      date: yearIdx >= 0 ? String(r[yearIdx] || "") : "",
-      year: yearIdx >= 0 ? String(r[yearIdx] || "") : "",
-      month: monthIdx >= 0 ? String(r[monthIdx] || "") : "",
-      type: typeRaw === "expense" ? "expense" : "earning",
-      description: "",
-      amount: amount,
+    const month = String(monthIdx >= 0 ? r[monthIdx] : "").trim();
+    if (month.toLowerCase() === "total") continue; // skip the Total row
+    const year = String(yearIdx >= 0 ? r[yearIdx] : "").trim();
+    const earning = Number(earningIdx >= 0 ? r[earningIdx] : 0) || 0;
+    const expense = Number(expenseIdx >= 0 ? r[expenseIdx] : 0) || 0;
+    if (!year || !month) continue;
+    months.push({
+      id: "m-" + year + "-" + month,
+      year,
+      month,
+      earning,
+      expense,
     });
   }
-  return txs;
+  return months;
 }
 
 // ---- Actions ----
@@ -195,42 +198,51 @@ function parseSheetResponse(resp) {
 function addEntry(e) {
   e.preventDefault();
   const form = e.target;
-  const type = form.dataset.type;
   const year = form.querySelector(".entry-year").value;
   const month = form.querySelector(".entry-month").value;
-  const amount = parseFloat(form.querySelector(".entry-amount").value);
+  const earning = parseMoney(form.querySelector(".entry-earning").value);
+  const expense = parseMoney(form.querySelector(".entry-expense").value);
 
-  if (!amount || amount <= 0) return;
+  if (earning == null || expense == null || earning < 0 || expense < 0) {
+    setStatus("Check amounts", "err");
+    return;
+  }
 
-  const tx = {
+  const entry = {
     id: Date.now() + "-" + Math.floor(Math.random() * 1e6),
-    date: year + "-" + month,
     year,
     month,
-    type,
-    description: "",
-    amount,
+    earning,
+    expense,
   };
 
-  state.transactions.push(tx);
+  // Optimistic update, then reconcile with the sheet.
+  upsertMonth(entry);
   render();
 
-  submitToForm(tx);
+  submitToForm(entry);
 
-  // The form response lands in the sheet after a few seconds;
-  // re-read the sheet (twice, to be safe) to show authoritative totals.
   setTimeout(() => refreshFromSheet(), 4000);
   setTimeout(() => refreshFromSheet(), 12000);
 
   form.reset();
 }
 
+// Replace-or-add the month (same Year+Month is updated, not duplicated).
+function upsertMonth(entry) {
+  const i = state.months.findIndex(
+    (m) => m.year === entry.year && m.month === entry.month
+  );
+  if (i >= 0) state.months[i] = entry;
+  else state.months.push(entry);
+}
+
 function refreshFromSheet() {
   setStatus("Syncing…", "");
   loadFromSheet((data) => {
-    const txs = parseSheetResponse(data);
-    state.transactions = txs;
-    setStatus(txs.length ? "Synced" : "No sheet data", txs.length ? "ok" : "err");
+    const months = parseSheetResponse(data);
+    state.months = months;
+    setStatus(months.length ? "Synced" : "No sheet data", months.length ? "ok" : "err");
     render();
   });
 }

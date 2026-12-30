@@ -207,6 +207,7 @@ body {
 
 .card-earning .entry-form button { background: var(--earning); }
 .card-expense .entry-form button { background: var(--expense); }
+.card-overview .entry-form button { background: var(--overview); }
 
 .entry-form button:hover {
   opacity: 0.9;

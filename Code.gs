@@ -1,105 +1,123 @@
 /************************************************************
- * Finance Tracker — Google Sheets connector (Google Apps Script)
+ * Finance Tracker — Google Apps Script (bound to your sheet)
  *
- * HOW TO DEPLOY (one-time, ~2 minutes):
- *   1. Go to https://script.google.com  →  "New project".
+ * Maintains a "Summary" tab in this format, rebuilt automatically
+ * every time a Google Form response arrives:
+ *
+ *   Year | Month | Earning | Expense | Saving
+ *   ...                        (Saving = Earning - Expense)
+ *         Total |  <sum>  |  <sum>  | <sum>
+ *
+ * SETUP (one-time):
+ *   1. Open your sheet → Extensions → Apps Script.
  *   2. Delete any starter code and paste this entire file.
- *   3. Check SPREADSHEET_ID below matches your sheet/file.
- *   4. Click "Deploy" → "New deployment".
- *      - Type: "Web app"
- *      - Execute as: "Me"
- *      - Who has access: "Anyone"
- *   5. Click "Deploy", authorize the permissions prompt.
- *   6. Copy the "/exec" URL and paste it into config.js
- *      (the APPS_SCRIPT_URL value) in the website.
+ *   3. Click Save (Ctrl+S).
+ *   4. In the toolbar, select the function "setup" and click Run.
+ *   5. Approve permissions (Advanced → Go to project → Allow).
  *
- * It auto-creates a "Transactions" tab on first run with
- * columns: ID | Date | Type | Description | Amount
+ * That's it. The script creates the "Summary" tab now, and updates
+ * it automatically on every future form submission.
  ************************************************************/
 
-// 👇 Your spreadsheet ID (from the URL between /d/ and /edit)
-const SPREADSHEET_ID = "1zpTja18gW0eab0iAdt8m3kHY3UYIEZJProZu_UZgXdM";
+var FORM_SHEET_NAME = "Form Responses 1"; // where the form writes its responses
+var SUMMARY_SHEET_NAME = "Summary";        // the tidy monthly table
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const SHEET_NAME = "Transactions";
-const HEADERS = ["ID", "Date", "Type", "Description", "Amount"];
+// Run this ONCE to create the trigger and build the first summary.
+function setup() {
+  deleteTriggers_();
+  ScriptApp.newTrigger("onFormSubmit")
+    .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
+    .onFormSubmit()
+    .create();
+  rebuildSummary();
+}
 
-function getSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sheet = ss.getSheetByName(SHEET_NAME);
+// Fires automatically on every form submission.
+function onFormSubmit(e) {
+  rebuildSummary();
+}
+
+function deleteTriggers_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "onFormSubmit") {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+}
+
+// Parse a possibly-formatted number ("80,150" or "80,150.50") safely.
+function toNumber_(v) {
+  if (typeof v === "number") return v;
+  var s = String(v == null ? "" : v).replace(/[^0-9.\-]/g, "");
+  return Number(s) || 0;
+}
+
+function getSummarySheet_(ss) {
+  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold");
-    sheet.setFrozenRows(1);
+    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);
   }
   return sheet;
 }
 
-function readTransactions_() {
-  const sheet = getSheet_();
-  const rows = sheet.getDataRange().getValues();
-  const out = [];
-  for (let i = 1; i < rows.length; i++) {
-    const row = rows[i];
-    if (!row[0] && !row[1] && !row[2] && !row[4]) continue;
-    const typeRaw = String(row[2] || "").toLowerCase();
-    out.push({
-      id: String(row[0] || ""),
-      date: String(row[1] || ""),
-      type: typeRaw === "expense" ? "expense" : "earning",
-      description: String(row[3] || ""),
-      amount: Number(row[4]) || 0
-    });
-  }
-  return out;
-}
+function rebuildSummary() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var formSheet = ss.getSheetByName(FORM_SHEET_NAME);
+  var summary = getSummarySheet_(ss);
 
-// GET (used via JSONP so it works cross-origin from the live page)
-function doGet(e) {
-  const callback = (e && e.parameter && e.parameter.callback) || "callback";
-  let result;
-  try {
-    result = { success: true, sheetId: SPREADSHEET_ID, transactions: readTransactions_() };
-  } catch (err) {
-    result = { success: false, sheetId: SPREADSHEET_ID, error: String(err) };
-  }
-  return ContentService
-    .createTextOutput(callback + "(" + JSON.stringify(result) + ");")
-    .setMimeType(ContentService.MimeType.JAVASCRIPT);
-}
+  var map = {}; // "year|month" -> {year, month, earning, expense}
 
-// POST (add / delete) — the site sends with Content-Type: text/plain
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    const sheet = getSheet_();
+  if (formSheet) {
+    var data = formSheet.getDataRange().getValues();
+    if (data.length > 1) {
+      var headers = data[0].map(function (h) { return String(h).trim().toLowerCase(); });
+      var iYear = headers.indexOf("year");
+      var iMonth = headers.indexOf("month");
+      var iEarning = headers.indexOf("earning");
+      var iExpense = headers.indexOf("expense");
 
-    if (body.action === "delete") {
-      const id = String(body.id);
-      const rows = sheet.getDataRange().getValues();
-      for (let i = rows.length - 1; i >= 1; i--) {
-        if (String(rows[i][0]) === id) {
-          sheet.deleteRow(i + 1);
-          break;
+      for (var i = 1; i < data.length; i++) {
+        var row = data[i];
+        var year = String(row[iYear] != null ? row[iYear] : "").trim();
+        var month = String(row[iMonth] != null ? row[iMonth] : "").trim();
+        if (!year || !month) continue;
+        var earning = toNumber_(row[iEarning]);
+        var expense = toNumber_(row[iExpense]);
+        var key = year + "|" + month;
+        if (map[key]) {
+          map[key].earning += earning;
+          map[key].expense += expense;
+        } else {
+          map[key] = { year: year, month: month, earning: earning, expense: expense };
         }
       }
-      return json_({ success: true });
     }
-
-    const id = String(body.id || (Date.now() + "-" + Math.floor(Math.random() * 1e6)));
-    const date = body.date || new Date().toISOString().slice(0, 10);
-    const type = body.type === "expense" ? "Expense" : "Earning";
-    const description = String(body.description || "");
-    const amount = Number(body.amount) || 0;
-
-    sheet.appendRow([id, date, type, description, amount]);
-    return json_({ success: true });
-  } catch (err) {
-    return json_({ success: false, error: String(err) });
   }
-}
 
-function json_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+  var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+    if (a.year !== b.year) return a.year.localeCompare(b.year, undefined, { numeric: true });
+    return MONTHS.indexOf(a.month) - MONTHS.indexOf(b.month);
+  });
+
+  var out = [["Year", "Month", "Earning", "Expense", "Saving"]];
+  var totalEarning = 0, totalExpense = 0;
+  rows.forEach(function (r) {
+    var saving = r.earning - r.expense;
+    totalEarning += r.earning;
+    totalExpense += r.expense;
+    out.push([r.year, r.month, r.earning, r.expense, saving]);
+  });
+  out.push(["", "Total", totalEarning, totalExpense, totalEarning - totalExpense]);
+
+  summary.clearContents();
+  summary.getRange(1, 1, out.length, out[0].length).setValues(out);
+  summary.getRange(1, 1, 1, out[0].length).setFontWeight("bold");
+  if (out.length > 1) {
+    summary.getRange(out.length, 1, 1, out[0].length).setFontWeight("bold");
+    summary.getRange(2, 3, out.length - 1, 3).setNumberFormat("#,##0");
+  }
+  summary.setFrozenRows(1);
+  summary.autoResizeColumns(1, out[0].length);
 }

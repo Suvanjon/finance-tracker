@@ -65,7 +65,7 @@
           <div class="card-body">
             <span class="card-label">Overview</span>
             <span class="card-amount" id="overview-amount">0</span>
-            <span class="card-note">Total entries</span>
+            <span class="card-note">Months recorded</span>
           </div>
           <div class="card-bar"><span class="bar-fill" id="overview-bar"></span></div>
         </article>
@@ -75,7 +75,7 @@
           <div class="card-icon">✎</div>
           <div class="card-body">
             <span class="card-label">Data Entry</span>
-            <span class="card-note">Tap to add an entry</span>
+            <span class="card-note">Tap to add a month</span>
           </div>
         </article>
       </div>
@@ -91,10 +91,10 @@
       </div>
 
       <div class="entry-cards">
-        <article class="card card-earning entry-card">
+        <article class="card card-overview entry-card">
           <div class="card-body">
-            <span class="card-label">Earning</span>
-            <form class="entry-form" data-type="earning">
+            <span class="card-label">Monthly Entry</span>
+            <form class="entry-form" id="monthly-form">
               <div class="entry-row">
                 <label class="entry-field">
                   <span>Year</span>
@@ -120,45 +120,13 @@
               </div>
               <div class="amount-input">
                 <span class="currency">৳</span>
-                <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
-              </div>
-              <button type="submit">Add</button>
-            </form>
-          </div>
-        </article>
-
-        <article class="card card-expense entry-card">
-          <div class="card-body">
-            <span class="card-label">Expense</span>
-            <form class="entry-form" data-type="expense">
-              <div class="entry-row">
-                <label class="entry-field">
-                  <span>Year</span>
-                  <select class="entry-year" required></select>
-                </label>
-                <label class="entry-field">
-                  <span>Month</span>
-                  <select class="entry-month" required>
-                    <option value="Jan">Jan</option>
-                    <option value="Feb">Feb</option>
-                    <option value="Mar">Mar</option>
-                    <option value="Apr">Apr</option>
-                    <option value="May">May</option>
-                    <option value="Jun">Jun</option>
-                    <option value="Jul">Jul</option>
-                    <option value="Aug">Aug</option>
-                    <option value="Sep">Sep</option>
-                    <option value="Oct">Oct</option>
-                    <option value="Nov">Nov</option>
-                    <option value="Dec">Dec</option>
-                  </select>
-                </label>
+                <input type="text" inputmode="decimal" class="entry-earning" placeholder="Earning (e.g. 80150)" required />
               </div>
               <div class="amount-input">
                 <span class="currency">৳</span>
-                <input type="number" class="entry-amount" placeholder="Amount" min="0.01" step="0.01" required />
+                <input type="text" inputmode="decimal" class="entry-expense" placeholder="Expense (e.g. 35963)" required />
               </div>
-              <button type="submit">Add</button>
+              <button type="submit">Save</button>
             </form>
           </div>
         </article>
