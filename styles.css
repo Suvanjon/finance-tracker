@@ -496,15 +496,19 @@ body {
   font-size: 16px;
 }
 
-/* ---- Overview table ---- */
+/* ---- Overview table (3D) ---- */
 .overview-table-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1e2a3d 0%, #16202f 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 16px;
   overflow: hidden;
   overflow-x: auto;
   width: fit-content;
   max-width: 100%;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .overview-table {
@@ -514,24 +518,35 @@ body {
 
 .overview-table th,
 .overview-table td {
-  padding: 13px 16px;
+  padding: 14px 20px;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
 }
 
-.overview-table th {
-  color: var(--muted);
-  font-size: 12px;
+.overview-table thead th {
+  color: #e2e8f0;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 600;
-  background: var(--surface-2);
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  background: linear-gradient(180deg, #31415c 0%, #25344a 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .overview-table td.num,
 .overview-table th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.overview-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.overview-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.07);
 }
 
 .overview-table tbody tr:last-child td {
@@ -539,16 +554,19 @@ body {
 }
 
 .overview-table tfoot td {
-  font-weight: 700;
-  background: var(--surface-2);
+  font-weight: 800;
+  background: linear-gradient(180deg, #25334b 0%, #1b2737 100%);
+  border-top: 2px solid rgba(56, 189, 248, 0.25);
+  border-bottom: none;
+  padding: 16px 20px;
 }
 
-.overview-table tfoot td.num.earning { color: var(--earning); }
-.overview-table tfoot td.num.expense { color: var(--expense); }
-.overview-table tfoot td.num.saving  { color: var(--saving); }
+.overview-table tfoot td.num.earning { color: #4ade80; }
+.overview-table tfoot td.num.expense { color: #f87171; }
+.overview-table tfoot td.num.saving  { color: #60a5fa; }
 
-.overview-table td.num.pos { color: var(--earning); }
-.overview-table td.num.neg { color: var(--expense); }
+.overview-table td.num.pos { color: #4ade80; }
+.overview-table td.num.neg { color: #f87171; }
 .overview-table td.num.zero { color: var(--muted); }
 
 .overview-table .empty {
