@@ -2,19 +2,9 @@
 // Data entry is saved to a Google Form; totals are read from a Google Sheet.
 // All connection settings live in config.js (global `CONFIG`).
 
-const STORAGE_KEY = "finance-tracker-txs";
-
-function loadLocal() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
+// The Google Sheet is the single source of truth — no local cache.
 const state = {
-  transactions: loadLocal(),
+  transactions: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -27,10 +17,6 @@ function formatMoney(n) {
       maximumFractionDigits: 2,
     })
   );
-}
-
-function saveLocal() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
 }
 
 function isFormConfigured() {
@@ -223,7 +209,6 @@ function addEntry(e) {
   };
 
   state.transactions.push(tx);
-  saveLocal();
   render();
 
   submitToForm(tx);
@@ -240,13 +225,8 @@ function refreshFromSheet() {
   setStatus("Syncing…", "");
   loadFromSheet((data) => {
     const txs = parseSheetResponse(data);
-    if (txs.length) {
-      state.transactions = txs;
-      saveLocal();
-      setStatus("Synced", "ok");
-    } else {
-      setStatus("No sheet data", "err");
-    }
+    state.transactions = txs;
+    setStatus(txs.length ? "Synced" : "No sheet data", txs.length ? "ok" : "err");
     render();
   });
 }
@@ -275,6 +255,8 @@ function populateSelectors() {
 }
 
 function init() {
+  // Remove any cached data left over from the previous version of the app.
+  try { localStorage.removeItem("finance-tracker-txs"); } catch {}
   populateSelectors();
   render();
   if (!isFormConfigured()) {
