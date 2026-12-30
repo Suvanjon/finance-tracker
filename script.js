@@ -52,6 +52,10 @@ function render() {
   $("earning-bar").style.width = `${(earning / max) * 100}%`;
   $("expense-bar").style.width = `${(expense / max) * 100}%`;
   $("saving-bar").style.width = `${(Math.abs(saving) / max) * 100}%`;
+
+  const count = state.transactions.length;
+  $("overview-amount").textContent = String(count);
+  $("overview-bar").style.width = `${Math.min((count / 10) * 100, 100)}%`;
 }
 
 function setStatus(text, stateName) {

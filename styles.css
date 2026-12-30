@@ -7,6 +7,7 @@
   --earning: #22c55e;
   --expense: #ef4444;
   --saving: #3b82f6;
+  --overview: #f59e0b;
   --border: #334155;
   --radius: 18px;
 }
@@ -268,6 +269,7 @@ body {
 .card-earning { border-top: 4px solid var(--earning); }
 .card-expense { border-top: 4px solid var(--expense); }
 .card-saving  { border-top: 4px solid var(--saving); }
+.card-overview{ border-top: 4px solid var(--overview); }
 .card-data    { border-top: 4px solid #a855f7; grid-column: 1 / -1; cursor: pointer; align-items: center; }
 
 .card-data .card-icon { color: #a855f7; }
@@ -288,6 +290,7 @@ body {
 .card-earning .card-icon { color: var(--earning); }
 .card-expense .card-icon { color: var(--expense); }
 .card-saving  .card-icon { color: var(--saving); }
+.card-overview .card-icon { color: var(--overview); }
 
 .card-body {
   display: flex;
@@ -313,6 +316,7 @@ body {
 .card-earning .card-amount { color: var(--earning); }
 .card-expense .card-amount { color: var(--expense); }
 .card-saving  .card-amount { color: var(--saving); }
+.card-overview .card-amount { color: var(--overview); }
 
 .card-note {
   font-size: 13px;
@@ -339,6 +343,7 @@ body {
 .card-earning .bar-fill { background: var(--earning); }
 .card-expense .bar-fill { background: var(--expense); }
 .card-saving  .bar-fill { background: var(--saving); }
+.card-overview .bar-fill { background: var(--overview); }
 
 .controls,
 .history {
