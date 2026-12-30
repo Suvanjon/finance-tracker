@@ -1,5 +1,6 @@
 // Finance Tracker front-end.
-// APPS_SCRIPT_URL is declared in config.js (global).
+// Data entry is saved to a Google Form; totals are read from a Google Sheet.
+// All connection settings live in config.js (global `CONFIG`).
 
 const STORAGE_KEY = "finance-tracker-txs";
 
@@ -32,8 +33,16 @@ function saveLocal() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
 }
 
-function sheetEnabled() {
-  return typeof APPS_SCRIPT_URL === "string" && APPS_SCRIPT_URL.trim() !== "";
+function isFormConfigured() {
+  const e = CONFIG.ENTRY;
+  return (
+    e &&
+    e.type &&
+    e.year &&
+    e.month &&
+    e.amount &&
+    !Object.values(e).some((v) => !v || v.includes("PUT_"))
+  );
 }
 
 function totals() {
@@ -59,8 +68,41 @@ function render() {
   $("saving-bar").style.width = `${(Math.abs(saving) / max) * 100}%`;
 }
 
-// ---- Google Sheet sync (JSONP read + no-cors POST) ----
+function setStatus(text, stateName) {
+  const el = $("sync-status");
+  const dot = el.querySelector(".dot");
+  el.querySelector(".txt").textContent = text;
+  dot.className = "dot" + (stateName ? " " + stateName : "");
+}
 
+// ---- Submit to Google Form ----
+// Google Forms cannot be read cross-origin, so we use a "no-cors" POST.
+// The response is opaque (we can't read it), but the entry IS saved.
+function submitToForm(tx) {
+  if (!isFormConfigured()) {
+    console.warn("Google Form entry IDs not configured. Entry saved locally only.");
+    setStatus("Form not set up", "err");
+    return;
+  }
+
+  const body = new URLSearchParams();
+  body.set(CONFIG.ENTRY.type, tx.type === "earning" ? "Earning" : "Expense");
+  body.set(CONFIG.ENTRY.year, tx.year);
+  body.set(CONFIG.ENTRY.month, tx.month);
+  body.set(CONFIG.ENTRY.amount, String(tx.amount));
+  body.set("submit", "Submit");
+
+  fetch(CONFIG.FORM_RESPONSE_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  })
+    .then(() => setStatus("Saved to form", "ok"))
+    .catch(() => setStatus("Saved locally only", "err"));
+}
+
+// ---- Read from Google Sheet (via Google's JSONP endpoint) ----
 function loadFromSheet(cb) {
   const cbName = "ftcb" + Date.now();
   const script = document.createElement("script");
@@ -78,7 +120,7 @@ function loadFromSheet(cb) {
       cleanup();
       cb(null);
     }
-  }, 10000);
+  }, 15000);
 
   window[cbName] = (data) => {
     if (done) return;
@@ -95,19 +137,54 @@ function loadFromSheet(cb) {
   };
 
   script.src =
-    APPS_SCRIPT_URL +
-    (APPS_SCRIPT_URL.includes("?") ? "&" : "?") +
-    "callback=" + cbName;
+    "https://docs.google.com/spreadsheets/d/" +
+    CONFIG.SHEET_ID +
+    "/gviz/tq?tqx=responseHandler:" +
+    cbName +
+    "&gid=" +
+    CONFIG.SHEET_GID;
   document.head.appendChild(script);
 }
 
-function postToSheet(payload) {
-  fetch(APPS_SCRIPT_URL, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify(payload),
-  }).catch(() => {});
+// Convert the Google sheet response into transactions.
+function parseSheetResponse(resp) {
+  if (!resp || !resp.table) return [];
+  const table = resp.table;
+  const rawRows = (table.rows || []).map((r) =>
+    (r.c || []).map((cell) => (cell ? cell.v : ""))
+  );
+  if (rawRows.length === 0) return [];
+
+  // First row is the header (column titles).
+  const header = rawRows[0].map((h) => String(h || "").trim().toLowerCase());
+  const col = (names) => {
+    for (let i = 0; i < header.length; i++) {
+      if (names.includes(header[i])) return i;
+    }
+    return -1;
+  };
+  const typeIdx = col([CONFIG.COLUMNS.type.toLowerCase()]);
+  const yearIdx = col([CONFIG.COLUMNS.year.toLowerCase()]);
+  const monthIdx = col([CONFIG.COLUMNS.month.toLowerCase()]);
+  const amountIdx = col([CONFIG.COLUMNS.amount.toLowerCase()]);
+
+  const txs = [];
+  for (let i = 1; i < rawRows.length; i++) {
+    const r = rawRows[i];
+    const amount = Number(amountIdx >= 0 ? r[amountIdx] : 0) || 0;
+    if (!amount) continue;
+    const typeRaw = String(typeIdx >= 0 ? r[typeIdx] : "").toLowerCase();
+    txs.push({
+      id: "sheet-" + i,
+      date: yearIdx >= 0 ? String(r[yearIdx] || "") : "",
+      year: yearIdx >= 0 ? String(r[yearIdx] || "") : "",
+      month: monthIdx >= 0 ? String(r[monthIdx] || "") : "",
+      type: typeRaw === "expense" ? "expense" : "earning",
+      description: "",
+      amount: amount,
+    });
+  }
+  return txs;
 }
 
 // ---- Actions ----
@@ -125,6 +202,8 @@ function addEntry(e) {
   const tx = {
     id: Date.now() + "-" + Math.floor(Math.random() * 1e6),
     date: year + "-" + month,
+    year,
+    month,
     type,
     description: "",
     amount,
@@ -134,27 +213,45 @@ function addEntry(e) {
   saveLocal();
   render();
 
-  if (sheetEnabled()) postToSheet({ action: "add", ...tx });
+  submitToForm(tx);
+
+  // The form response lands in the sheet after a few seconds;
+  // re-read the sheet (twice, to be safe) to show authoritative totals.
+  setTimeout(() => refreshFromSheet(), 4000);
+  setTimeout(() => refreshFromSheet(), 12000);
 
   form.reset();
+}
+
+function refreshFromSheet() {
+  setStatus("Syncing…", "");
+  loadFromSheet((data) => {
+    const txs = parseSheetResponse(data);
+    if (txs.length) {
+      state.transactions = txs;
+      saveLocal();
+      setStatus("Synced", "ok");
+    } else {
+      setStatus("No sheet data", "err");
+    }
+    render();
+  });
 }
 
 // ---- Init ----
 
 function populateSelectors() {
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+  const currentYear = String(now.getFullYear());
+  const currentMonth = CONFIG.MONTH_OPTIONS[now.getMonth()];
 
-  const years = [];
-  for (let y = currentYear - 5; y <= currentYear + 5; y++) years.push(y);
-
+  const years = CONFIG.YEAR_OPTIONS || [];
   document.querySelectorAll(".entry-year").forEach((sel) => {
     years.forEach((y) => {
       const opt = document.createElement("option");
       opt.value = String(y);
       opt.textContent = String(y);
-      if (y === currentYear) opt.selected = true;
+      if (String(y) === currentYear) opt.selected = true;
       sel.appendChild(opt);
     });
   });
@@ -166,23 +263,11 @@ function populateSelectors() {
 
 function init() {
   populateSelectors();
-  if (sheetEnabled()) {
-    loadFromSheet((data) => {
-      if (data && Array.isArray(data.transactions)) {
-        state.transactions = data.transactions.map((t) => ({
-          id: String(t.id),
-          date: t.date || "",
-          type: String(t.type || "earning").toLowerCase() === "expense" ? "expense" : "earning",
-          description: t.description || "",
-          amount: Number(t.amount) || 0,
-        }));
-        saveLocal();
-      }
-      render();
-    });
-  } else {
-    render();
+  render();
+  if (!isFormConfigured()) {
+    setStatus("Form not set up", "err");
   }
+  refreshFromSheet();
 }
 
 document.querySelectorAll(".entry-form").forEach((form) => {
