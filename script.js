@@ -336,6 +336,12 @@ function init() {
     setStatus("Form not set up", "err");
   }
   refreshFromSheet();
+
+  // Restore the last-viewed page (main / data entry / overview).
+  let saved = "main-view";
+  try { saved = localStorage.getItem(VIEW_KEY) || "main-view"; } catch {}
+  if (!VIEWS.includes(saved)) saved = "main-view";
+  showView(saved);
 }
 
 document.querySelectorAll(".entry-form").forEach((form) => {
@@ -343,8 +349,11 @@ document.querySelectorAll(".entry-form").forEach((form) => {
 });
 
 const VIEWS = ["main-view", "entry-view", "overview-view"];
+const VIEW_KEY = "finance-tracker-view";
+
 function showView(id) {
   VIEWS.forEach((v) => { $(v).hidden = v !== id; });
+  try { localStorage.setItem(VIEW_KEY, id); } catch {}
 }
 
 $("card-data").addEventListener("click", () => showView("entry-view"));
