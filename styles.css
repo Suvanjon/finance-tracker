@@ -461,6 +461,101 @@ body {
   color: var(--expense);
 }
 
+/* ---- View header (Data Entry / Overview) ---- */
+.entry-view-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.entry-view-head h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  border-color: #38bdf8;
+}
+
+.back-arrow {
+  font-size: 16px;
+}
+
+/* ---- Overview table ---- */
+.overview-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.overview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.overview-table th,
+.overview-table td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.overview-table th {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  background: var(--surface-2);
+}
+
+.overview-table td.num,
+.overview-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.overview-table tfoot td {
+  font-weight: 700;
+  background: var(--surface-2);
+}
+
+.overview-table tfoot td.num.earning { color: var(--earning); }
+.overview-table tfoot td.num.expense { color: var(--expense); }
+.overview-table tfoot td.num.saving  { color: var(--saving); }
+
+.overview-table td.num.pos { color: var(--earning); }
+.overview-table td.num.neg { color: var(--expense); }
+.overview-table td.num.zero { color: var(--muted); }
+
+.overview-table .empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 28px;
+}
+
 @media (max-width: 640px) {
   .tx-form {
     grid-template-columns: 1fr 1fr;

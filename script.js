@@ -60,6 +60,8 @@ function render() {
   const count = state.months.length;
   $("overview-amount").textContent = String(count);
   $("overview-bar").style.width = `${Math.min((count / 12) * 100, 100)}%`;
+
+  renderOverview();
 }
 
 function setStatus(text, stateName) {
@@ -193,6 +195,61 @@ function parseSheetResponse(resp) {
   return months;
 }
 
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Build the Overview dashboard table (Year / Month / Earning / Expense / Saving).
+function renderOverview() {
+  const tbody = $("overview-tbody");
+  const tfoot = $("overview-tfoot");
+  const months = state.months;
+
+  if (!months.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">No data yet</td></tr>';
+    tfoot.innerHTML = "";
+    return;
+  }
+
+  let totalEarning = 0;
+  let totalExpense = 0;
+  const rowsHtml = months
+    .map((m) => {
+      const earning = Number(m.earning) || 0;
+      const expense = Number(m.expense) || 0;
+      const saving = earning - expense;
+      totalEarning += earning;
+      totalExpense += expense;
+      const savingClass = saving > 0 ? "pos" : saving < 0 ? "neg" : "zero";
+      return (
+        "<tr>" +
+        "<td>" + escapeHtml(m.year) + "</td>" +
+        "<td>" + escapeHtml(m.month) + "</td>" +
+        '<td class="num">' + formatMoney(earning) + "</td>" +
+        '<td class="num">' + formatMoney(expense) + "</td>" +
+        '<td class="num ' + savingClass + '">' + formatMoney(saving) + "</td>" +
+        "</tr>"
+      );
+    })
+    .join("");
+
+  tbody.innerHTML = rowsHtml;
+
+  const totalSaving = totalEarning - totalExpense;
+  tfoot.innerHTML =
+    "<tr>" +
+    "<td></td>" +
+    "<td>Total</td>" +
+    '<td class="num earning">' + formatMoney(totalEarning) + "</td>" +
+    '<td class="num expense">' + formatMoney(totalExpense) + "</td>" +
+    '<td class="num saving">' + formatMoney(totalSaving) + "</td>" +
+    "</tr>";
+}
+
 // ---- Actions ----
 
 function addEntry(e) {
@@ -285,14 +342,19 @@ document.querySelectorAll(".entry-form").forEach((form) => {
   form.addEventListener("submit", addEntry);
 });
 
-$("card-data").addEventListener("click", () => {
-  $("main-view").hidden = true;
-  $("entry-view").hidden = false;
+const VIEWS = ["main-view", "entry-view", "overview-view"];
+function showView(id) {
+  VIEWS.forEach((v) => { $(v).hidden = v !== id; });
+}
+
+$("card-data").addEventListener("click", () => showView("entry-view"));
+
+$("card-overview").addEventListener("click", () => {
+  renderOverview();
+  showView("overview-view");
 });
 
-$("back-btn").addEventListener("click", () => {
-  $("entry-view").hidden = true;
-  $("main-view").hidden = false;
-});
+$("back-btn").addEventListener("click", () => showView("main-view"));
+$("overview-back-btn").addEventListener("click", () => showView("main-view"));
 
 init();

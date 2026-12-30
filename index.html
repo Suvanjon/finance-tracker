@@ -60,7 +60,7 @@
         </article>
 
         <!-- Overview -->
-        <article class="card card-overview">
+        <article class="card card-overview" id="card-overview">
           <div class="card-icon">◉</div>
           <div class="card-body">
             <span class="card-label">Overview</span>
@@ -130,6 +130,32 @@
             </form>
           </div>
         </article>
+      </div>
+    </div>
+
+    <!-- Overview view (shown after pressing Overview card) -->
+    <div id="overview-view" hidden>
+      <div class="entry-view-head">
+        <button class="back-btn" id="overview-back-btn" aria-label="Back">
+          <span class="back-arrow">←</span> Back
+        </button>
+        <h2>Overview</h2>
+      </div>
+
+      <div class="overview-table-wrap">
+        <table class="overview-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Month</th>
+              <th class="num">Earning</th>
+              <th class="num">Expense</th>
+              <th class="num">Saving</th>
+            </tr>
+          </thead>
+          <tbody id="overview-tbody"></tbody>
+          <tfoot id="overview-tfoot"></tfoot>
+        </table>
       </div>
     </div>
   </main>
