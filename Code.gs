@@ -18,7 +18,7 @@
  ************************************************************/
 
 // 👇 Your spreadsheet ID (from the URL between /d/ and /edit)
-const SPREADSHEET_ID = "1UZ_oBDwVK6erDnXjryQkG0XTaEHYcYAj9zeMOQHRxWk";
+const SPREADSHEET_ID = "1zpTja18gW0eab0iAdt8m3kHY3UYIEZJProZu_UZgXdM";
 
 const SHEET_NAME = "Transactions";
 const HEADERS = ["ID", "Date", "Type", "Description", "Amount"];
