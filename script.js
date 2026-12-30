@@ -150,16 +150,29 @@ function loadFromSheet(cb) {
 function parseSheetResponse(resp) {
   if (!resp || !resp.table) return [];
   const table = resp.table;
-  const rawRows = (table.rows || []).map((r) =>
+
+  // Column headers. When the sheet has data, Google puts them in
+  // cols[].label; when the sheet is empty, the header is the first row.
+  const colLabels = (table.cols || []).map((c) =>
+    String((c && c.label) || "").trim()
+  );
+  const hasLabels = colLabels.some((l) => l !== "");
+
+  let rows = (table.rows || []).map((r) =>
     (r.c || []).map((cell) => (cell ? cell.v : ""))
   );
-  if (rawRows.length === 0) return [];
 
-  // First row is the header (column titles).
-  const header = rawRows[0].map((h) => String(h || "").trim().toLowerCase());
+  let header;
+  if (hasLabels) {
+    header = colLabels;
+  } else {
+    header = rows.length ? rows[0].map((h) => String(h || "").trim()) : [];
+    rows = rows.slice(1);
+  }
+
   const col = (names) => {
     for (let i = 0; i < header.length; i++) {
-      if (names.includes(header[i])) return i;
+      if (names.includes(header[i].toLowerCase())) return i;
     }
     return -1;
   };
@@ -169,8 +182,8 @@ function parseSheetResponse(resp) {
   const amountIdx = col([CONFIG.COLUMNS.amount.toLowerCase()]);
 
   const txs = [];
-  for (let i = 1; i < rawRows.length; i++) {
-    const r = rawRows[i];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
     const amount = Number(amountIdx >= 0 ? r[amountIdx] : 0) || 0;
     if (!amount) continue;
     const typeRaw = String(typeIdx >= 0 ? r[typeIdx] : "").toLowerCase();
