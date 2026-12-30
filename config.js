@@ -32,7 +32,7 @@ const CONFIG = {
   YEAR_OPTIONS: ["2026", "2027", "2028", "2029", "2030"],
   MONTH_OPTIONS: [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "July", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ],
 
   // ----------------------------------------------------------
