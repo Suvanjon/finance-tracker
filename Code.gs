@@ -56,9 +56,14 @@ function readTransactions_() {
 // GET (used via JSONP so it works cross-origin from the live page)
 function doGet(e) {
   const callback = (e && e.parameter && e.parameter.callback) || "callback";
-  const payload = JSON.stringify({ success: true, transactions: readTransactions_() });
+  let result;
+  try {
+    result = { success: true, sheetId: SPREADSHEET_ID, transactions: readTransactions_() };
+  } catch (err) {
+    result = { success: false, sheetId: SPREADSHEET_ID, error: String(err) };
+  }
   return ContentService
-    .createTextOutput(callback + "(" + payload + ");")
+    .createTextOutput(callback + "(" + JSON.stringify(result) + ");")
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
